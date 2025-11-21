@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reactive Counter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        .counter-container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .counter {
+            font-size: 48px;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+            transition: transform 0.3s;
+        }
+        .click-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .click-button:hover {
+            background-color: #0056b3;
+        }
+        .click-button:active {
+            transform: translateY(2px);
+        }
+        .status {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="counter-container">
+        <h1>Reactive Counter</h1>
+        <div class="counter" id="counter">{{ current_count }}</div>
+        <button class="click-button" id="clickButton">Click Me!</button>
+        <div class="status" id="status">Connecting...</div>
+    </div>
+
+    <script>
+        const counterElement = document.getElementById('counter');
+        const clickButton = document.getElementById('clickButton');
+
+        clickButton.addEventListener('click', function() {
+            fetch('/increment/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                counterElement.textContent = data.count;
+                // Add animation
+                counterElement.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    counterElement.style.transform = 'scale(1)';
+                }, 300);
+         });
+        });
+
+
+        clickButton.addEventListener('click', function() {
+            socket.send(JSON.stringify({
+                'type': 'button_click'
+            }));
+        });
+
+        // Reconnect if connection is lost
+        setInterval(function() {
+            if (socket.readyState === WebSocket.CLOSED) {
+                window.location.reload();
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
